@@ -2,6 +2,18 @@
 
 Play the Chrome-style dinosaur runner on your Shanling Q2. Jump over cacti, duck under pterodactyls, and see how far you can run. The game gets faster as you go, switches to night mode at distance milestones, and saves your best score to the SD card.
 
+<!-- q2-readme-screenshots -->
+## Screenshots
+
+Actual game renderer output at 375 × 320 (host capture).
+
+<p align="center">
+  <img src="docs/screenshots/ready.png" width="300" alt="Dino Runner start screen">
+  <img src="docs/screenshots/gameplay.png" width="300" alt="Dinosaur jumping during gameplay">
+</p>
+
+<!-- /q2-readme-screenshots -->
+
 ## Install
 
 1. Extract `q2-dino-runner.zip` to the root of your microSD card. The archive installs a hidden `.dino-runner` folder.
