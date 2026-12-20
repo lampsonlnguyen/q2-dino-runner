@@ -41,8 +41,10 @@ __asm__(".text\n.set noreorder\n.globl sc\nsc:\n"
 #define MSG_DONTWAIT 0x40
 
 #define INPUT_SOCKET "/tmp/q2-dino-runner.input.sock"
-#define SCORE_FILE "/mnt/mmc/.dino-runner/best"
-#define SCORE_TEMP "/mnt/mmc/.dino-runner/best.new"
+#define Q2_APP_ID "dino-runner"
+#include "q2_app_dir_fs.h"
+#define SCORE_FILE q2_app_path("best")
+#define SCORE_TEMP q2_app_path("best.new")
 
 enum { FRAME_MS = 17 };
 static struct app app;
@@ -116,8 +118,9 @@ static void copy_page(u32 *dst, const u32 *src, unsigned stride)
             dst[x * stride + y] = src[x * stride + y];
 }
 
-int q2_main(void)
+int q2_main(int argc, char **argv)
 {
+    q2_app_dir_init(argc, argv);
     unsigned var[40], fix[17];
     int fb = (int)sc(SYS_open, (long)"/dev/fb0", O_RDWR | O_CLOEXEC, 0, 0, 0, 0);
     if (fb < 0 || sc(SYS_ioctl, fb, FBIOGET_VSCREENINFO, (long)var, 0, 0, 0) ||
