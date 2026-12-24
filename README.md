@@ -61,3 +61,7 @@ git push origin v1.0.1
 ```
 
 Use an unused version number for each release. Once tests, the MIPS build, and ZIP verification pass, Actions creates the GitHub Release and attaches `dist/q2-dino-runner.zip` as **q2-dino-runner.zip**. Users can download this install ZIP directly from Releases. Re-running a tag build replaces that tag's ZIP asset. Ordinary branch pushes and manual branch builds only produce Actions artifacts.
+
+## Languages
+
+The game shows the language Q2 Pod is set to, in 33 languages, and carries its own translations. See [lang/README.md](lang/README.md) to correct one.
