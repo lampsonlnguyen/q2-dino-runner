@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "app.h"
+#include "q2_lang.h"
 #include "sprites.inc"
 
 /* Reference Chrome Dino horizon: about 63% down the Q2 landscape display. */
@@ -103,6 +104,8 @@ static unsigned char clear(void *context)
     return 1;
 }
 
+static void label(struct app *app, const char *text, int y, int scale);
+
 static unsigned char draw(enum dinorunner_sprite_e sprite, const struct pos_s *pos,
                           unsigned char opacity, void *context)
 {
@@ -111,6 +114,10 @@ static unsigned char draw(enum dinorunner_sprite_e sprite, const struct pos_s *p
         return 1;
     if ((unsigned)sprite >= sizeof sprites / sizeof sprites[0])
         return 0;
+    if (sprite == DINORUNNER_SPRITE_GAMEOVER && q2l_tr("GAME OVER")) {
+        label(app, "GAME OVER", pos->y + SCENE_Y - 2, 2);
+        return 1;
+    }
     struct rect source = sprites[sprite];
     int x0 = pos->x, y0 = app_sprite_y(app, sprite, pos->y) + SCENE_Y;
     int left = x0 < 0 ? -x0 : 0;
@@ -149,8 +156,25 @@ static const unsigned char glyphs[26][7] = {
     {17,17,10,4,4,4,4}, {31,1,2,4,8,16,31}
 };
 
+static void put(void *context, int x, int y, unsigned alpha)
+{
+    const struct app *app = context;
+    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
+        return;
+    u32 *dst = pixel(app, x, y);
+    *dst = q2l_blend(*dst, gray(app->game.inverted ? 230 : 58) & 0xffffffu, alpha);
+}
+
 static void label(struct app *app, const char *text, int y, int scale)
 {
+    const char *translated = q2l_tr(text);
+    if (translated) {
+        /* The panel's corners are round: a line near the bottom has less room. */
+        int size = q2l_fit(translated, scale * 8, y > 285 ? 250 : y > 270 ? 270 : 290);
+        q2l_draw(translated, size, (WIDTH - q2l_width(translated, size)) / 2,
+                 y + (7 * scale - q2l_height(size)) / 2, put, app);
+        return;
+    }
     int length = 0;
     while (text[length])
         ++length;

@@ -6,11 +6,12 @@ Q2_FLAGS = --target=mipsel-linux-gnu -march=mips32r2 -mabi=32 -mfp64 -mnan=2008 
 	-fno-unwind-tables -fno-asynchronous-unwind-tables
 Q2_CFLAGS ?= -Oz -Wall -Wextra
 CORE = $(wildcard vendor/dinorunner/src/*.c)
-SOURCES = src/app.c $(CORE)
+SOURCES = src/app.c src/q2_lang.c $(CORE)
 INCLUDES = -Isrc -Ivendor/dinorunner/include -Ibuild
 HEADERS = $(wildcard src/*.h vendor/dinorunner/include/*.h vendor/dinorunner/src/*.h)
 OBJECTS = $(addprefix build/q2/,$(SOURCES:.c=.o) src/platform_q2.o)
 CARD = dist/.dino-runner
+LANGS = $(wildcard lang/*.q2l)
 
 all: dist/q2-dino-runner.zip
 
@@ -41,14 +42,24 @@ $(CARD)/%.png: %.png
 	mkdir -p $(@D)
 	cp $< $@
 
-dist/q2-dino-runner.zip: $(CARD)/q2-dino-runner $(CARD)/q2app $(CARD)/LICENSE.txt $(CARD)/icon.png $(CARD)/icon-40.png $(CARD)/pane.png
+$(CARD)/lang/%.q2l: lang/%.q2l
+	mkdir -p $(@D)
+	cp $< $@
+
+dist/q2-dino-runner.zip: $(CARD)/q2-dino-runner $(CARD)/q2app $(CARD)/LICENSE.txt $(CARD)/icon.png $(CARD)/icon-40.png $(CARD)/pane.png $(addprefix $(CARD)/,$(LANGS))
 	cd dist && rm -f q2-dino-runner.zip && zip -q q2-dino-runner.zip $(patsubst dist/%,%,$^)
 
 build/check: tests/check.c $(SOURCES) $(HEADERS) build/sprites.inc
 	$(CC) $(CFLAGS) -O2 -Wall -Wextra -std=c99 $(INCLUDES) -o $@ tests/check.c $(SOURCES)
 
-check: build/check
+build/lang-check: tests/lang_check.c src/q2_lang.c src/q2_lang.h
+	mkdir -p $(@D)
+	$(CC) -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -std=c11 -Isrc -o $@ $(filter %.c,$^)
+
+check: build/check build/lang-check
 	./build/check
+	python3 tools/langpack.py check
+	./build/lang-check lang build
 
 clean:
 	rm -rf build dist
